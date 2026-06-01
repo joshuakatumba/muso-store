@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muse.Studio | Digital Design That Moves</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP & Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neutral: {
+                            850: '#1f1f1f',
+                            900: '#111111',
+                            950: '#0a0a0a',
+                        }
+                    },
+                    boxShadow: {
+                        '3xl': '0 35px 60px -15px rgba(0, 0, 0, 0.1)',
+                        'glow': '0 0 40px -10px rgba(255, 26, 64, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #111111;
+            overflow-x: hidden;
+            cursor: none;
+            /* Custom cursor */
+        }
+
+        /* Hide Scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f8f9fa;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(17, 17, 17, 0.2);
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #111;
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(17, 17, 17, 0.3);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        /* Hover states for cursor */
+        body.hovering .cursor-dot {
+            background-color: #ff1a40;
+            width: 12px;
+            height: 12px;
+        }
+
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            border-color: rgba(255, 26, 64, 0.5);
+            background-color: rgba(255, 26, 64, 0.05);
+        }
+
+        /* Marquee Animation */
+        .marquee-content {
+            display: flex;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #ff1a40 0%, #ff8a00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Custom soft transition systems */
+        .smooth-transition {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Pulse movement for micro elements */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        /* Hide animated components until GSAP sets them up to prevent FOUC */
+        .gsap-reveal-word,
+        .gsap-reveal-badge,
+        .gsap-animate-splatter,
+        .gsap-brand-card,
+        .gsap-location-card {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-[#ff1a40] selection:text-white">
+
+    <!-- ========================================== -->
+    <!-- CUSTOM CURSOR ELEMENTS                     -->
+    <!-- ========================================== -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- ========================================== -->
+    <!-- HEADER LAYOUT                              -->
+    <!-- ========================================== -->
+    <header class="w-full py-8 flex items-center justify-between text-[14px] sm:text-[15px] font-semibold text-neutral-800 tracking-tight z-30 relative px-6 sm:px-12 md:px-16 lg:px-20">
+        <!-- Left Nav Links -->
+        <nav class="flex items-center gap-8 md:gap-10">
+            <a href="#learn" class="hover:text-rose-600 transition-colors duration-200">Learn More</a>
+            <a href="#partners" class="hover:text-rose-600 transition-colors duration-200">Partners</a>
+        </nav>
+
+        <!-- Center Logo Brandmark -->
+        <div class="absolute left-1/2 -translate-x-1/2 text-lg sm:text-xl font-bold tracking-tight text-neutral-900">
+            <a href="#" class="hover:opacity-80 smooth-transition">Muse.Studio</a>
+        </div>
+
+        <!-- Right Nav Links -->
+        <nav class="flex items-center gap-8 md:gap-10">
+            <a href="#brands" class="hover:text-rose-600 transition-colors duration-200">Brands</a>
+            <a href="#locations" class="hover:text-rose-600 transition-colors duration-200">Locations</a>
+        </nav>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- HERO SECTION                               -->
+    <!-- ========================================== -->
+
+    <!-- High-density airbrush background paint splatters -->
+    <div class="absolute top-0 inset-x-0 w-full overflow-hidden pointer-events-none z-0 h-[1050px]">
+        
+        <!-- Left Splatter Blob (Soft pink airbrush paint stroke) -->
+        <div class="gsap-animate-splatter absolute left-[-15%] top-[-8%] w-[85%] h-[850px] opacity-80 mix-blend-multiply">
+            <svg viewBox="0 0 1000 1000" class="w-full h-full text-pink-200/90 fill-current">
+                <defs>
+                    <filter id="spray-splatter-heavy-1">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="5" result="noise" />
+                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="140" xChannelSelector="R" yChannelSelector="G" />
+                        <feGaussianBlur stdDeviation="24" />
+                    </filter>
+                </defs>
+                <circle cx="340" cy="360" r="280" filter="url(#spray-splatter-heavy-1)" />
+                <circle cx="220" cy="520" r="230" filter="url(#spray-splatter-heavy-1)" class="text-pink-300" />
+                <circle cx="480" cy="240" r="240" filter="url(#spray-splatter-heavy-1)" class="text-pink-100 opacity-60" />
+            </svg>
+        </div>
+
+        <!-- Bottom Right Splatter Blob (Vibrant Intense Crimson Airbrush paint stroke) -->
+        <div class="gsap-animate-splatter absolute right-[-15%] top-[15%] w-[80%] h-[900px] opacity-95 mix-blend-multiply">
+            <svg viewBox="0 0 1000 1000" class="w-full h-full text-rose-500 fill-current">
+                <defs>
+                    <filter id="spray-splatter-heavy-2">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="5" result="noise" />
+                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="175" xChannelSelector="R" yChannelSelector="G" />
+                        <feGaussianBlur stdDeviation="28" />
+                    </filter>
+                </defs>
+                <circle cx="680" cy="500" r="270" filter="url(#spray-splatter-heavy-2)" />
+                <circle cx="840" cy="340" r="220" filter="url(#spray-splatter-heavy-2)" class="text-rose-600" />
+                <circle cx="530" cy="640" r="190" filter="url(#spray-splatter-heavy-2)" class="text-pink-500" />
+            </svg>
+        </div>
+    </div>
+
+    <section class="relative z-10 w-full min-h-[85vh] pt-16 sm:pt-28 pb-12 flex flex-col items-center justify-center">
+        
+        <h1 class="text-center text-[42px] sm:text-[60px] md:text-[76px] lg:text-[88px] font-[800] tracking-tight text-neutral-900 leading-[1.06] max-w-5xl mx-auto select-none px-6">
+            <span class="gsap-reveal-word inline-block">Creative agency</span>
+            
+            <!-- Floating Badge 1: Billboard "FINANCE FOR EVERYONE" -->
+            <span class="gsap-reveal-badge inline-block align-middle mx-1.5 sm:mx-4 -translate-y-1.5 sm:-translate-y-3 rotate-[6deg] hover:scale-105 smooth-transition cursor-pointer shadow-xl rounded-2xl overflow-hidden border-2 border-white w-[88px] h-[54px] sm:w-[142px] sm:h-[84px] bg-slate-100 relative group">
+                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1542744094-3a31f103e35f?q=80&w=200&auto=format&fit=crop');"></div>
+                <div class="absolute inset-0 bg-teal-900/40 mix-blend-multiply"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                <div class="absolute top-1 left-2 sm:top-2.5 sm:left-3.5 text-[4px] sm:text-[8px] font-extrabold text-white uppercase tracking-wider leading-none">
+                    FINANCE<br>FOR EVERYONE
+                </div>
+                <div class="absolute bottom-0 inset-x-0 h-1 sm:h-2 bg-neutral-800 border-t border-neutral-700"></div>
+            </span> 
+
+            <span class="gsap-reveal-word inline-block">that makes</span>
+
+            <!-- Floating Badge 2: Laptop Graphic Mockup -->
+            <span class="gsap-reveal-badge inline-block align-middle mx-1.5 sm:mx-4 translate-y-1 sm:translate-y-2.5 rotate-[-12deg] hover:scale-105 smooth-transition cursor-pointer shadow-xl rounded-2xl overflow-hidden border-2 border-white w-[92px] h-[56px] sm:w-[148px] sm:h-[88px] bg-neutral-900 relative group">
+                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=200&auto=format&fit=crop');"></div>
+                <div class="absolute inset-0 bg-indigo-900/20 mix-blend-screen"></div>
+                <div class="absolute inset-1 border border-white/20 rounded-lg pointer-events-none"></div>
+            </span>
+
+            <span class="gsap-reveal-word inline-block">brands <br class="hidden sm:block"></span>
+
+            <!-- Floating Badge 3: Face Wash Skincare "KEEP BEAUTY HONEST" -->
+            <span class="gsap-reveal-badge inline-block align-middle mx-1.5 sm:mx-4 -translate-y-1 rotate-[-6deg] hover:scale-105 smooth-transition cursor-pointer shadow-xl rounded-2xl overflow-hidden border-2 border-white w-[88px] h-[54px] sm:w-[136px] sm:h-[82px] bg-[#dfaf91] relative group">
+                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?q=80&w=200&auto=format&fit=crop');"></div>
+                <div class="absolute inset-0 bg-rose-900/10"></div>
+                <div class="absolute bottom-1 right-2 sm:bottom-2.5 sm:right-3.5 text-[4px] sm:text-[7px] font-bold text-white/95 uppercase tracking-widest text-right leading-none">
+                    KEEP<br>BEAUTY<br>HONEST
+                </div>
+            </span>
+
+            <span class="gsap-reveal-word inline-block">stand out</span>
+        </h1>
+
+        <!-- Action buttons: Contact us & Apply now -->
+        <div class="gsap-reveal-word mt-14 sm:mt-20 flex items-center gap-4 bg-white/40 backdrop-blur-md p-2 rounded-full border border-neutral-100/50 shadow-sm z-20">
+            <button class="px-6 py-3.5 rounded-full text-[14px] sm:text-[15px] font-semibold text-neutral-700 bg-white hover:text-black border border-neutral-200/80 hover:shadow-md smooth-transition active:scale-95 interactive-element">
+                Contact us
+            </button>
+            <button class="px-7 py-3.5 rounded-full text-[14px] sm:text-[15px] font-bold text-white bg-[#ff1a40] hover:bg-[#e0163a] hover:shadow-lg hover:shadow-rose-200 smooth-transition active:scale-95 interactive-element">
+                Apply now
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SERVICES SECTION                           -->
+    <!-- ========================================== -->
+    <section id="services" class="relative z-10 w-full pt-20 pb-40">
+        <h2
+            class="text-center text-[36px] sm:text-[46px] md:text-[56px] font-[800] tracking-tight text-neutral-900 mb-20 section-header">
+            Our Services
+        </h2>
+
+        <!-- Stacked Service Cards Container -->
+        <div class="flex flex-col gap-10 sm:gap-14 max-w-5xl mx-auto relative px-4 pb-20" id="cards-container">
+
+            <!-- SERVICE CARD 1: Brand Strategy -->
+            <div
+                class="gsap-service-card sticky top-[100px] sm:top-[120px] group relative bg-[#DCE5FC] rounded-[36px] p-8 sm:p-12 md:p-14 overflow-hidden min-h-[460px] shadow-lg flex flex-col md:flex-row justify-between gap-8 border border-white/40 origin-top">
+                <div class="flex-1 flex flex-col justify-between gap-6 relative z-10">
+                    <div>
+                        <h3 class="text-3xl sm:text-4xl font-[800] text-neutral-900 mb-6 tracking-tight">01 Brand
+                            Strategy</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-6">
+                            <p
+                                class="lg:col-span-6 text-neutral-700 text-sm sm:text-base font-semibold leading-relaxed">
+                                We shape clear brand positioning, voice, and identity to help brands stand out and grow
+                                consistently.
+                            </p>
+                            <ul
+                                class="lg:col-span-6 flex flex-col gap-2.5 text-xs sm:text-[13px] font-bold text-neutral-800">
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-indigo-700 rounded-full"></span> Discovery & Insights</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-indigo-700 rounded-full"></span> Distinctive
+                                    Differentiators</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-indigo-700 rounded-full"></span> Mission & Vision</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-indigo-700 rounded-full"></span> Core Value Offering</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- FluentAI Mockup -->
+                <div
+                    class="flex-shrink-0 md:w-[35%] flex items-center justify-center relative min-h-[160px] md:min-h-0 interactive-element">
+                    <div
+                        class="gsap-fluent-mockup absolute right-[-15px] md:right-[-40px] top-[10%] w-[110%] sm:w-[280px] bg-neutral-900 rounded-2xl shadow-2xl p-4 transform rotate-[8deg] transition-all duration-500 border border-neutral-800 z-10 group-hover:rotate-[4deg] group-hover:scale-105">
+                        <div class="flex items-center gap-1.5 mb-3">
+                            <span class="w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+                            <span class="w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
+                            <span class="w-2.5 h-2.5 bg-green-500 rounded-full"></span>
+                        </div>
+                        <div class="bg-[#ff4e20] rounded-xl p-5 text-white min-h-[130px] flex flex-col justify-between">
+                            <div
+                                class="flex items-center justify-between text-[8px] font-bold opacity-80 uppercase tracking-widest">
+                                <span>FluentAI System</span><span>v2.1</span>
+                            </div>
+                            <span class="text-2xl font-[900] tracking-tighter">FluentAI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERVICE CARD 2: Content Creation -->
+            <div
+                class="gsap-service-card sticky top-[130px] sm:top-[150px] group relative bg-white rounded-[36px] p-8 sm:p-12 md:p-14 overflow-hidden min-h-[460px] shadow-xl flex flex-col md:flex-row justify-between gap-8 border border-neutral-200 z-20 origin-top">
+                <div class="flex-1 flex flex-col justify-between gap-6 relative z-10">
+                    <div>
+                        <h3 class="text-3xl sm:text-4xl font-[800] text-neutral-900 mb-6 tracking-tight">02 Content
+                            Creation</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-6">
+                            <p
+                                class="lg:col-span-6 text-neutral-500 text-sm sm:text-base font-semibold leading-relaxed">
+                                We create strategic, engaging content - visuals, videos, and copy - that reflects your
+                                brand's personality.
+                            </p>
+                            <ul
+                                class="lg:col-span-6 flex flex-col gap-2.5 text-xs sm:text-[13px] font-bold text-neutral-700">
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-rose-600 rounded-full"></span> Strategy & Planning</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-rose-600 rounded-full"></span> Brand Storytelling</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-rose-600 rounded-full"></span> Copywriting & Messaging
+                                </li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-rose-600 rounded-full"></span> Visual Production</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Abstract Visual -->
+                <div
+                    class="flex-shrink-0 md:w-[35%] flex items-center justify-center relative min-h-[160px] md:min-h-0">
+                    <div class="w-48 h-48 rounded-full bg-gradient-to-tr from-rose-100 to-teal-100 blur-2xl absolute">
+                    </div>
+                    <div
+                        class="w-32 h-32 border-4 border-neutral-900 rounded-full absolute group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div
+                        class="w-16 h-16 bg-[#ff1a40] rounded-full absolute group-hover:-translate-y-4 transition-transform duration-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERVICE CARD 3: Website Design (Enlarged Dashboard) -->
+            <div
+                class="gsap-service-card sticky top-[160px] sm:top-[180px] group relative bg-[#ff1a40] rounded-[36px] p-8 sm:p-12 md:p-14 overflow-hidden min-h-[460px] shadow-2xl flex flex-col md:flex-row justify-between gap-8 text-white z-30 origin-top">
+
+                <!-- Enlarged Dashboard Mockup -->
+                <div
+                    class="flex-shrink-0 md:w-[45%] flex items-center justify-center relative min-h-[220px] md:min-h-0 interactive-element">
+                    <div
+                        class="absolute left-[-10px] sm:left-[-20px] md:left-[-40px] w-[120%] sm:w-[380px] bg-[#141b29] rounded-2xl shadow-3xl p-6 transform rotate-[-4deg] transition-all duration-500 border border-slate-800 group-hover:rotate-[0deg] group-hover:translate-x-4">
+                        <div class="flex items-center gap-2 mb-5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span
+                                class="text-[9px] text-slate-500 font-bold ml-auto uppercase tracking-widest">Dashboard
+                                View</span>
+                        </div>
+                        <div class="text-[14px] font-black tracking-tight text-emerald-400 mb-4 uppercase leading-none">
+                            Redefining Real Estate
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-[#1f293d] rounded-xl p-4 border border-slate-800">
+                                <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Volume</div>
+                                <div class="text-xl font-bold mt-2 text-white">$4.2M</div>
+                            </div>
+                            <div class="bg-gradient-to-tr from-rose-500 to-pink-500 rounded-xl p-4 text-white">
+                                <div class="text-[9px] opacity-80 font-bold uppercase tracking-wider">Growth</div>
+                                <div class="text-xl font-bold mt-2">+84.2%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-between gap-6 md:pl-8 relative z-10">
+                    <div>
+                        <h3 class="text-3xl sm:text-4xl font-[800] text-white mb-6 tracking-tight">03 Website Design
+                        </h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-6">
+                            <p class="lg:col-span-6 text-rose-100 text-sm sm:text-base font-semibold leading-relaxed">
+                                We design high-performing, user-focused websites that balance aesthetics and
+                                functionality perfectly.
+                            </p>
+                            <ul
+                                class="lg:col-span-6 flex flex-col gap-2.5 text-xs sm:text-[13px] font-bold text-rose-50">
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-white rounded-full"></span> UX & Structure</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-white rounded-full"></span> Interface Design</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-white rounded-full"></span> Responsive Layouts</li>
+                                <li class="flex items-center gap-2"><span
+                                        class="w-1.5 h-1.5 bg-white rounded-full"></span> Design Systems</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- BRANDS SECTION                             -->
+    <!-- ========================================== -->
+    <section id="brands" class="relative z-10 w-full pt-20 pb-16 max-w-7xl mx-auto px-6">
+
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12 sm:mb-16">
+            <h2 class="text-[34px] sm:text-[44px] md:text-[54px] font-[800] tracking-tight text-neutral-900 leading-none flex flex-wrap items-center gap-x-3 sm:gap-x-4">
+                <span>Brands</span>
+
+                <!-- Red rounded squircle holding a heart icon -->
+                <span class="inline-flex items-center justify-center bg-rose-600 text-white rounded-[18px] p-2.5 w-11 h-11 shadow-md shadow-rose-200 cursor-pointer animate-heartbeat">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-5 h-5">
+                        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3c1.767 0 3.352.93 4.312 2.356C12.96 3.93 14.545 3 16.312 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                    </svg>
+                </span>
+
+                <span>we</span>
+                <span class="w-full md:w-auto">work with</span>
+            </h2>
+
+            <p class="text-neutral-500 text-sm sm:text-base max-w-sm md:text-right font-medium leading-relaxed">
+                We partner with ambitious brands to craft bold identities, powerful visuals, and ideas that stand out in a crowded world.
+            </p>
+        </div>
+
+        <!-- Brand Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
+
+            <!-- Brand Card 1: Magic Cactus -->
+            <div class="gsap-brand-card group relative bg-[#EDE8E4] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 h-[360px] flex flex-col justify-between p-6 cursor-pointer border border-neutral-100">
+                <div class="absolute inset-0 bg-cover bg-center opacity-95 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1527018601619-a508a2be00cd?q=80&w=400&auto=format&fit=crop');"></div>
+                <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm p-3 rounded-full shadow-md z-10 transition hover:bg-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5 text-neutral-800">
+                        <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 z-0"></div>
+                <div></div>
+                <span class="relative z-10 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-xl text-xs font-bold text-neutral-800 self-start shadow-sm tracking-wide">Magic Cactus</span>
+            </div>
+
+            <!-- Brand Card 2: LUMÉA Skincare -->
+            <div class="gsap-brand-card group relative bg-[#FCECE8] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 h-[360px] flex flex-col justify-between p-6 cursor-pointer border border-neutral-100">
+                <div class="absolute inset-0 bg-cover bg-center opacity-95 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=400&auto=format&fit=crop');"></div>
+                <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm p-3 rounded-full shadow-md z-10 transition hover:bg-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5 text-neutral-800">
+                        <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 z-0"></div>
+                <div></div>
+                <span class="relative z-10 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-xl text-xs font-bold text-neutral-800 self-start shadow-sm tracking-wide">LUMÉA Skincare</span>
+            </div>
+
+            <!-- Brand Card 3: IVORA Fashion -->
+            <div class="gsap-brand-card group relative bg-[#E1EDF2] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 h-[360px] flex flex-col justify-between p-6 cursor-pointer border border-neutral-100">
+                <div class="absolute inset-0 bg-cover bg-center opacity-95 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=400&auto=format&fit=crop');"></div>
+                <!-- Billboard screen overlay -->
+                <div class="absolute inset-0 flex items-center justify-center p-8 z-10 pointer-events-none">
+                    <div class="bg-black/90 p-3 rounded-xl border border-white/15 w-full h-[85%] flex flex-col justify-between">
+                        <div class="text-[7px] text-neutral-400 tracking-widest uppercase font-semibold text-center border-b border-neutral-800 pb-1">EXHIBIT</div>
+                        <div class="my-auto text-center">
+                            <div class="text-xs font-extrabold text-white tracking-wider">COMING</div>
+                            <div class="text-[9px] font-medium text-rose-500 uppercase tracking-widest">SOON</div>
+                        </div>
+                        <div class="text-[6px] text-neutral-400 text-center uppercase tracking-wide">NOT YOUR REGULAR FASHION</div>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm p-3 rounded-full shadow-md z-20 transition hover:bg-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5 text-neutral-800">
+                        <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 z-0"></div>
+                <div></div>
+                <span class="relative z-20 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-xl text-xs font-bold text-neutral-800 self-start shadow-sm tracking-wide">IVORA Fashion</span>
+            </div>
+
+            <!-- Brand Card 4: Prime! -->
+            <div class="gsap-brand-card group relative bg-[#FADCE2] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 h-[360px] flex flex-col justify-between p-6 cursor-pointer border border-neutral-100">
+                <div class="absolute inset-0 bg-gradient-to-br from-[#ffd0d6] to-[#f79bb0] flex items-center justify-center transition-transform duration-700 group-hover:scale-105">
+                    <!-- Prime Hydration bottle -->
+                    <div class="prime-bottle relative w-32 h-64 bg-rose-600 rounded-3xl border-4 border-white/50 shadow-2xl overflow-hidden flex flex-col justify-between p-3.5 transform rotate-6 group-hover:rotate-12 transition-transform duration-500">
+                        <div class="w-14 h-5 bg-white/50 self-center rounded-md border border-white/20"></div>
+                        <span class="text-white text-center text-2xl font-[900] tracking-widest leading-none transform -rotate-90 origin-center my-auto whitespace-nowrap">PRIME</span>
+                        <div class="text-[7px] text-white font-extrabold text-center uppercase tracking-wider">HYDRATION DRINK</div>
+                    </div>
+                    <span class="absolute top-16 left-12 w-3 h-3 bg-white/40 rounded-full blur-[0.5px]"></span>
+                    <span class="absolute bottom-16 right-14 w-5 h-5 bg-white/30 rounded-full blur-[0.5px]"></span>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 z-0"></div>
+                <div></div>
+                <span class="relative z-10 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-xl text-xs font-bold text-neutral-800 self-start shadow-sm tracking-wide">Prime!</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ABOUT / PHILOSOPHY SECTION                 -->
+    <!-- ========================================== -->
+    <section id="about" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="order-2 md:order-1 relative section-reveal">
+                    <div class="aspect-square rounded-[40px] bg-neutral-100 overflow-hidden relative">
+                        <!-- Abstract Mock Imagery -->
+                        <div
+                            class="absolute inset-0 bg-[url('https://placehold.co/800x800/e2e8f0/94a3b8?text=Studio+Culture')] bg-cover bg-center mix-blend-luminosity opacity-50">
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-tr from-neutral-900/40 to-transparent"></div>
+                        <div
+                            class="absolute bottom-8 left-8 right-8 bg-white/90 backdrop-blur p-6 rounded-2xl shadow-xl">
+                            <div class="text-sm font-bold text-neutral-900 mb-1">Our Philosophy</div>
+                            <div class="text-xs font-semibold text-neutral-500">Design is not just what it looks like
+                                and feels like. Design is how it works.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 section-reveal">
+                    <span class="text-sm font-bold uppercase tracking-widest text-[#ff1a40] mb-4 block">Learn
+                        More</span>
+                    <h2 class="text-4xl md:text-5xl font-[900] tracking-tighter text-neutral-900 mb-6">
+                        We build brands for the <span class="text-gradient">modern era.</span>
+                    </h2>
+                    <p class="text-lg text-neutral-600 font-medium mb-8 leading-relaxed">
+                        Our studio is a collective of strategic thinkers and creative makers. We partner with ambitious
+                        companies to create digital products and brands that leave a lasting impact on culture and
+                        commerce.
+                    </p>
+                    <a href="#"
+                        class="inline-flex items-center gap-3 font-bold text-neutral-900 hover:text-[#ff1a40] transition-colors interactive-element group">
+                        <span class="border-b-2 border-neutral-900 group-hover:border-[#ff1a40] pb-1">Read our full
+                            story</span>
+                        <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PARTNERS SECTION                           -->
+    <!-- ========================================== -->
+    <section id="partners" class="py-20 bg-neutral-900 text-white overflow-hidden border-y border-neutral-800">
+        <div class="max-w-7xl mx-auto px-6 mb-10 text-center section-reveal">
+            <span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Trusted by industry
+                leaders</span>
+        </div>
+
+        <div class="relative w-full overflow-hidden flex bg-neutral-900 interactive-element py-4">
+            <!-- Left Fade -->
+            <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-neutral-900 to-transparent z-10">
+            </div>
+
+            <div
+                class="marquee-content flex gap-16 items-center text-2xl md:text-4xl font-[900] tracking-tighter text-neutral-700 uppercase whitespace-nowrap">
+                <span>Vogue</span> <span>•</span>
+                <span>Wired</span> <span>•</span>
+                <span>Spotify</span> <span>•</span>
+                <span>Forbes</span> <span>•</span>
+                <span>Awwwards</span> <span>•</span>
+                <span>LVMH</span> <span>•</span>
+                <span>Nike</span> <span>•</span>
+                <!-- Duplicate for seamless loop -->
+                <span>Vogue</span> <span>•</span>
+                <span>Wired</span> <span>•</span>
+                <span>Spotify</span> <span>•</span>
+                <span>Forbes</span> <span>•</span>
+                <span>Awwwards</span> <span>•</span>
+                <span>LVMH</span> <span>•</span>
+                <span>Nike</span> <span>•</span>
+            </div>
+
+            <!-- Right Fade -->
+            <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-neutral-900 to-transparent z-10">
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LOCATIONS SECTION                          -->
+    <!-- ========================================== -->
+    <section id="locations" class="relative z-10 w-full pt-16 pb-20 border-b border-neutral-100/40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12 sm:mb-16">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-3 block">Locations</span>
+                    <h2 class="text-[34px] sm:text-[44px] md:text-[54px] font-[800] tracking-tight text-neutral-900 leading-none">
+                        Our Studios
+                    </h2>
+                </div>
+                <p class="text-neutral-500 text-sm sm:text-base max-w-sm md:text-right font-medium leading-relaxed">
+                    Connecting premium talent across key creative hubs globally to build uncompromised visual excellence.
+                </p>
+            </div>
+
+            <!-- Locations Cards Grid with Dynamic local times -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Location 1: New York -->
+                <div class="gsap-location-card group bg-white border border-neutral-100 rounded-[28px] p-6 shadow-sm hover:shadow-xl smooth-transition cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-2xl font-[800] tracking-tight text-neutral-900">New York</h3>
+                            <span class="text-[10px] font-mono bg-neutral-900 text-white px-2 py-0.5 rounded-full font-bold">SoHo</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-neutral-400 mt-2 font-semibold">40.7128° N, 74.0060° W</p>
+                    </div>
+                    <div class="border-t border-neutral-100 pt-4 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-neutral-500">LOCAL TIME</span>
+                        <span id="time-ny" class="text-sm font-extrabold text-neutral-900 font-mono">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- Location 2: London -->
+                <div class="gsap-location-card group bg-white border border-neutral-100 rounded-[28px] p-6 shadow-sm hover:shadow-xl smooth-transition cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-2xl font-[800] tracking-tight text-neutral-900">London</h3>
+                            <span class="text-[10px] font-mono bg-neutral-900 text-white px-2 py-0.5 rounded-full font-bold">Soho</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-neutral-400 mt-2 font-semibold">51.5074° N, 0.1278° W</p>
+                    </div>
+                    <div class="border-t border-neutral-100 pt-4 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-neutral-500">LOCAL TIME</span>
+                        <span id="time-ldn" class="text-sm font-extrabold text-neutral-900 font-mono">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- Location 3: Tokyo -->
+                <div class="gsap-location-card group bg-white border border-neutral-100 rounded-[28px] p-6 shadow-sm hover:shadow-xl smooth-transition cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-2xl font-[800] tracking-tight text-neutral-900">Tokyo</h3>
+                            <span class="text-[10px] font-mono bg-neutral-900 text-white px-2 py-0.5 rounded-full font-bold">Minato</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-neutral-400 mt-2 font-semibold">35.6762° N, 139.6503° E</p>
+                    </div>
+                    <div class="border-t border-neutral-100 pt-4 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-neutral-500">LOCAL TIME</span>
+                        <span id="time-tky" class="text-sm font-extrabold text-neutral-900 font-mono">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- Location 4: Paris -->
+                <div class="gsap-location-card group bg-white border border-neutral-100 rounded-[28px] p-6 shadow-sm hover:shadow-xl smooth-transition cursor-pointer flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-2xl font-[800] tracking-tight text-neutral-900">Paris</h3>
+                            <span class="text-[10px] font-mono bg-neutral-900 text-white px-2 py-0.5 rounded-full font-bold">Marais</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-neutral-400 mt-2 font-semibold">48.8566° N, 2.3522° E</p>
+                    </div>
+                    <div class="border-t border-neutral-100 pt-4 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-neutral-500">LOCAL TIME</span>
+                        <span id="time-par" class="text-sm font-extrabold text-neutral-900 font-mono">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- CALL TO ACTION (CTA) SECTION               -->
+    <!-- ========================================== -->
+    <section id="cta" class="py-32 bg-neutral-950 text-white relative overflow-hidden rounded-t-[40px] mt-[-40px] z-20">
+        <!-- Background Mesh -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none">
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-[#ff1a40] to-purple-600 rounded-full blur-[100px]">
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 section-reveal">
+            <h2 class="text-5xl md:text-7xl font-[900] tracking-tighter mb-8 leading-tight">
+                Ready to build something <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-[#ff1a40]">extraordinary?</span>
+            </h2>
+            <p class="text-xl text-neutral-400 font-medium mb-12 max-w-2xl mx-auto">
+                Let's discuss how we can help your brand grow through strategic design and powerful digital experiences.
+            </p>
+            <button
+                class="px-10 py-5 bg-white text-neutral-900 rounded-full font-[800] text-lg hover:scale-105 hover:shadow-glow transition-all duration-300 interactive-element">
+                Start a Project
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- FOOTER                                     -->
+    <!-- ========================================== -->
+    <footer class="bg-neutral-950 text-neutral-400 py-12 border-t border-neutral-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <!-- Col 1 -->
+                <div class="col-span-1 md:col-span-1">
+                    <a href="#" class="text-2xl font-[900] tracking-tighter text-white flex items-center gap-2 mb-6">
+                        <div class="w-5 h-5 bg-white rounded-full flex items-center justify-center">
+                            <div class="w-1.5 h-1.5 bg-neutral-900 rounded-full"></div>
+                        </div>
+                        Muse.
+                    </a>
+                    <p class="text-sm font-medium leading-relaxed">
+                        Digital design that moves.<br>Elevating brands through strategic aesthetics.
+                    </p>
+                </div>
+
+                <!-- Col 2 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-xs">Services</h4>
+                    <ul class="space-y-3 text-sm font-medium">
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Brand
+                                Strategy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Content
+                                Creation</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Website
+                                Design</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">App
+                                Development</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-xs">Company</h4>
+                    <ul class="space-y-3 text-sm font-medium">
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Locations</a>
+                        </li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-xs">Social</h4>
+                    <ul class="space-y-3 text-sm font-medium">
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Instagram</a>
+                        </li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Twitter</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">LinkedIn</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors interactive-element">Dribbble</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-neutral-900 text-xs font-semibold">
+                <p>&copy; 2026 Muse.Studio. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Register GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 2. Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const interactives = document.querySelectorAll('.interactive-element, a, button');
+
+        if (window.matchMedia("(pointer: fine)").matches) {
+            window.addEventListener('mousemove', (e) => {
+                const posX = e.clientX;
+                const posY = e.clientY;
+
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+
+                // Slight delay for outline
+                cursorOutline.animate({
+                    left: `${posX}px`,
+                    top: `${posY}px`
+                }, { duration: 150, fill: "forwards" });
+            });
+
+            interactives.forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+            });
+        }
+
+        // 3. (Navbar removed — header is now static, no scroll handler needed)
+
+        // 4. Hero Intro Animation — Splatter + Word + Badge Entrance
+        gsap.set(".gsap-reveal-word", { y: 50, opacity: 0, visibility: "visible" });
+        gsap.set(".gsap-reveal-badge", { scale: 0.2, opacity: 0, visibility: "visible" });
+        gsap.set(".gsap-animate-splatter", { scale: 0.8, opacity: 0, visibility: "visible" });
+
+        // Splatter Fluid Scaling & Fading Entrance
+        gsap.to(".gsap-animate-splatter", {
+            scale: 1,
+            opacity: (i, target) => target.classList.contains('left-[-15%]') ? 0.80 : 0.95,
+            duration: 2.2,
+            ease: "power3.out",
+            stagger: 0.25
+        });
+
+        // Split-Text/Staggered Word Entrance Sequence
+        const heroTimeline = gsap.timeline();
+        heroTimeline.to(".gsap-reveal-word", {
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: "power4.out",
+            stagger: 0.12
+        }, 0.2)
+        // Staggered Elastic Badge Reveals
+        .to(".gsap-reveal-badge", {
+            scale: 1,
+            opacity: 1,
+            duration: 1.4,
+            ease: "elastic.out(1.1, 0.65)",
+            stagger: 0.15
+        }, 0.6);
+
+        // Micro-floating idle animations for all badges
+        const badges = document.querySelectorAll(".gsap-reveal-badge");
+        badges.forEach((badge, index) => {
+            const rotationOffset = index === 0 ? 6 : index === 1 ? -12 : -6;
+            gsap.to(badge, {
+                y: "+=8",
+                rotation: rotationOffset + (index % 2 === 0 ? 1.5 : -1.5),
+                duration: 3 + index * 0.5,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        });
+
+        // Interactive Magnetic Cursor Parallax Effect for floating badges
+        document.addEventListener("mousemove", (e) => {
+            const mouseX = (e.clientX / window.innerWidth - 0.5) * 20;
+            const mouseY = (e.clientY / window.innerHeight - 0.5) * 20;
+
+            badges.forEach((badge, index) => {
+                const depthFactor = (index + 1) * 0.65;
+                gsap.to(badge, {
+                    x: mouseX * depthFactor,
+                    y: mouseY * depthFactor,
+                    duration: 1.5,
+                    ease: "power2.out",
+                    overwrite: "auto"
+                });
+            });
+        });
+
+        // ==========================================
+        // 5. SERVICES ANIMATIONS
+        // ==========================================
+        gsap.set(".gsap-service-card", { 
+            y: 100, 
+            opacity: 0, 
+            visibility: "visible" 
+        });
+
+        gsap.to(".gsap-service-card", {
+            scrollTrigger: {
+                trigger: "#services",
+                start: "top 75%",
+                toggleActions: "play none none reverse"
+            },
+            y: 0,
+            opacity: 1,
+            duration: 1.3,
+            ease: "power4.out",
+            stagger: 0.25
+        });
+
+        const fluentMockup = document.querySelector(".gsap-fluent-mockup");
+        const dashboardMockup = document.querySelector(".gsap-dashboard-mockup");
+
+        // Service Card 1 Hover action
+        const serviceCard1 = document.querySelectorAll(".gsap-service-card")[0];
+        if (serviceCard1 && fluentMockup) {
+            serviceCard1.addEventListener("mouseenter", () => {
+                gsap.to(fluentMockup, {
+                    rotation: 4,
+                    y: -15,
+                    scale: 1.05,
+                    duration: 0.5,
+                    ease: "back.out(1.5)"
+                });
+            });
+            serviceCard1.addEventListener("mouseleave", () => {
+                gsap.to(fluentMockup, {
+                    rotation: 8,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: "power2.out"
+                });
+            });
+        }
+
+        // Service Card 3 Hover action + Dynamic Numerical Counter increase
+        const serviceCard3 = document.querySelectorAll(".gsap-service-card")[2];
+        if (serviceCard3 && dashboardMockup) {
+            serviceCard3.addEventListener("mouseenter", () => {
+                gsap.to(dashboardMockup, {
+                    rotation: -1,
+                    scale: 1.05,
+                    x: 10,
+                    duration: 0.5,
+                    ease: "back.out(1.5)"
+                });
+            });
+            serviceCard3.addEventListener("mouseleave", () => {
+                gsap.to(dashboardMockup, {
+                    rotation: -4,
+                    scale: 1,
+                    x: 0,
+                    duration: 0.5,
+                    ease: "power2.out"
+                });
+            });
+
+            // Trigger animated digital counter updates on scroll
+            ScrollTrigger.create({
+                trigger: serviceCard3,
+                start: "top 65%",
+                onEnter: () => {
+                    const counters = dashboardMockup.querySelectorAll(".gsap-counter-val");
+                    counters.forEach(counter => {
+                        const target = parseFloat(counter.getAttribute("data-target"));
+                        const isPercent = counter.innerText.includes("%");
+                        const isDollar = counter.innerText.includes("$");
+                        const obj = { val: 0 };
+                        
+                        gsap.to(obj, {
+                            val: target,
+                            duration: 1.8,
+                            ease: "power3.out",
+                            onUpdate: () => {
+                                if (isPercent) {
+                                    counter.innerText = `+${obj.val.toFixed(1)}%`;
+                                } else if (isDollar) {
+                                    counter.innerText = `$${obj.val.toFixed(1)}M`;
+                                }
+                            }
+                        });
+                    });
+                }
+            });
+        }
+
+        // Service Cards Stacking Effect
+        const serviceCards = gsap.utils.toArray(".gsap-service-card");
+        serviceCards.forEach((card, index) => {
+            if (index === serviceCards.length - 1) return; // Skip the last card
+            
+            gsap.to(card, {
+                scale: 0.94 - (serviceCards.length - index) * 0.02,
+                opacity: 0.6,
+                filter: "brightness(0.7)",
+                scrollTrigger: {
+                    trigger: serviceCards[index + 1],
+                    start: "top bottom-=100",
+                    end: "top top+=100",
+                    scrub: true,
+                }
+            });
+        });
+
+        // 6. Generic Scroll Reveals for other sections
+        gsap.utils.toArray('.section-reveal').forEach(section => {
+            gsap.from(section, {
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 30,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power2.out"
+            });
+        });
+
+        // 7. Live World Clocks Logic
+        function updateClocks() {
+            const timezones = {
+                'ny': 'America/New_York',
+                'ldn': 'Europe/London',
+                'par': 'Europe/Paris',
+                'tky': 'Asia/Tokyo'
+            };
+
+            for (const [id, tz] of Object.entries(timezones)) {
+                const el = document.getElementById(`time-${id}`);
+                if (el) {
+                    const timeString = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: tz,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    }).format(new Date());
+                    el.textContent = timeString;
+                }
+            }
+        }
+
+        // Update clocks immediately, then every second
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        // 8. Brands Section — Staggered ScrollTrigger Reveal
+        gsap.set(".gsap-brand-card", { y: 60, opacity: 0, visibility: "visible" });
+        gsap.to(".gsap-brand-card", {
+            scrollTrigger: {
+                trigger: "#brands",
+                start: "top 80%",
+                toggleActions: "play none none reverse"
+            },
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out",
+            stagger: 0.15
+        });
+
+        // 9. Brand Card Interactive Hover Animations
+        document.querySelectorAll(".gsap-brand-card").forEach((card) => {
+            const playBtn = card.querySelector(".absolute.top-4.right-4");
+            const bgImage = card.querySelector(".absolute.inset-0.bg-cover");
+            const bottle  = card.querySelector(".prime-bottle");
+
+            card.addEventListener("mouseenter", () => {
+                gsap.to(card, { y: -12, scale: 1.02, boxShadow: "0 25px 50px -12px rgba(0,0,0,0.15)", duration: 0.4, ease: "power2.out" });
+                if (playBtn) gsap.to(playBtn, { scale: 1.15, duration: 0.3 });
+                if (bgImage) gsap.to(bgImage, { scale: 1.08, duration: 0.6, ease: "power2.out" });
+                if (bottle)  gsap.to(bottle,  { rotation: 14, y: -6, scale: 1.04, duration: 0.4, ease: "back.out(2)" });
+            });
+
+            card.addEventListener("mouseleave", () => {
+                gsap.to(card, { y: 0, scale: 1, boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)", duration: 0.4, ease: "power2.out" });
+                if (playBtn) gsap.to(playBtn, { scale: 1, duration: 0.3 });
+                if (bgImage) gsap.to(bgImage, { scale: 1, duration: 0.6, ease: "power2.out" });
+                if (bottle)  gsap.to(bottle,  { rotation: 6, y: 0, scale: 1, duration: 0.4, ease: "power2.out" });
+            });
+        });
+
+        // 10. Locations Section Reveal
+        gsap.to(".gsap-location-card", {
+            scrollTrigger: {
+                trigger: "#locations",
+                start: "top 85%",
+                toggleActions: "play none none reverse"
+            },
+            y: 0,
+            opacity: 1,
+            duration: 1.1,
+            ease: "power4.out",
+            stagger: 0.12
+        });
+
+    </script>
+</body>
+
+</html>
